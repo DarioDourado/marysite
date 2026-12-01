@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import type { PageSlug } from '@/src/types/cms/index.ts';
 import { mediaUrl } from '@/src/lib/cms/mediaUrl.ts';
 import { htmlLangFor, setCanonical, setMeta, setRobotsFor } from '@/src/lib/seo/head.ts';
+import { canonicalPathFor } from '@/src/lib/sectionPaths.ts';
 import { useCms } from './useCms.ts';
 
 /** Aplica o SEO da página (título, descrição, canonical e partilha) no idioma ativo. */
@@ -19,9 +20,11 @@ export const useSeo = (slug: PageSlug): void => {
 
   useEffect(() => {
     document.documentElement.lang = htmlLangFor(language);
-    const canonical = setCanonical(pathname);
+    // Endereços de secção (/sobre-mim, /areas/trauma) apontam para a página real
+    const real = canonicalPathFor(pathname);
+    const canonical = setCanonical(real);
     setMeta('property', 'og:url', canonical);
-    setRobotsFor(pathname);
+    setRobotsFor(real);
     if (entry?.title) {
       document.title = entry.title;
       setMeta('property', 'og:title', entry.title);

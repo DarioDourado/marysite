@@ -1,5 +1,6 @@
 import { listAt, textAt, type SeoContent } from './content.ts';
 import { absolute, areaList, type PageMeta } from './meta.ts';
+import type { PublicPost } from '../../src/types/posts/index.ts';
 import type { Classified, PublicRoute } from './routes.ts';
 
 type Node = Record<string, unknown>;
@@ -27,11 +28,11 @@ const socialUrls = (content: SeoContent): string[] =>
     .filter((u): u is string => typeof u === 'string' && /^https?:\/\//.test(u));
 
 /**
+ * Negócio, pessoa e site: comuns a todas as páginas públicas.
  * Grafo schema.org só com dados que existem no site:
  * nada de avaliações, preços, moradas ou redes sociais inventados.
  */
-export const buildJsonLd = (classified: Classified, meta: PageMeta, siteUrl: string, content: SeoContent | null): Node | null => {
-  if (!content || classified.kind !== 'public' || !classified.route || !meta.canonical) return null;
+const siteNodes = (meta: PageMeta, siteUrl: string, content: SeoContent) => {
   const t = (path: string) => textAt(content.texts, path);
   const home = absolute(siteUrl, '/');
   const logo = content.images['brand.logo'];
@@ -71,6 +72,12 @@ export const buildJsonLd = (classified: Classified, meta: PageMeta, siteUrl: str
     inLanguage: meta.htmlLang,
     publisher: { '@id': `${home}#business` },
   };
+  return { t, home, areas, nodes: [business, person, website] };
+};
+
+export const buildJsonLd = (classified: Classified, meta: PageMeta, siteUrl: string, content: SeoContent | null): Node | null => {
+  if (!content || classified.kind !== 'public' || !classified.route || !meta.canonical) return null;
+  const { t, home, areas, nodes } = siteNodes(meta, siteUrl, content);
   const page = clean({
     '@type': 'WebPage',
     '@id': `${meta.canonical}#webpage`,
@@ -84,7 +91,7 @@ export const buildJsonLd = (classified: Classified, meta: PageMeta, siteUrl: str
     breadcrumb: classified.route.path === '/' ? undefined : { '@id': `${meta.canonical}#breadcrumb` },
   });
 
-  const graph: Node[] = [business, person, website, page];
+  const graph: Node[] = [...nodes, page];
 
   if (classified.route.path !== '/') {
     graph.push({
@@ -105,11 +112,42 @@ export const buildJsonLd = (classified: Classified, meta: PageMeta, siteUrl: str
         name: area.title,
         serviceType: area.title,
         description: area.summary || area.whatIs,
-        url: `${meta.canonical}#${area.slug}`,
+        url: absolute(siteUrl, `/areas/${area.slug}`),
         provider: { '@id': `${home}#business` },
       }));
     }
   }
 
   return { '@context': 'https://schema.org', '@graph': graph };
+};
+
+/** Artigo: BlogPosting (autora = a pessoa do site) e breadcrumb Início › Blog › artigo. */
+export const buildPostJsonLd = (post: PublicPost, meta: PageMeta, siteUrl: string, content: SeoContent | null): Node | null => {
+  if (!content || !meta.canonical) return null;
+  const { t, home, nodes } = siteNodes(meta, siteUrl, content);
+  const article = clean({
+    '@type': 'BlogPosting',
+    '@id': `${meta.canonical}#article`,
+    mainEntityOfPage: meta.canonical,
+    url: meta.canonical,
+    headline: post.title,
+    description: meta.description,
+    image: meta.image?.url,
+    datePublished: post.publishedAt ?? undefined,
+    dateModified: post.updatedAt.slice(0, 10),
+    inLanguage: meta.htmlLang,
+    author: { '@id': `${home}#person` },
+    publisher: { '@id': `${home}#business` },
+    isPartOf: { '@id': `${home}#website` },
+  });
+  const breadcrumb = {
+    '@type': 'BreadcrumbList',
+    '@id': `${meta.canonical}#breadcrumb`,
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: t('nav.home'), item: home },
+      { '@type': 'ListItem', position: 2, name: t('blog.title'), item: absolute(siteUrl, '/blog') },
+      { '@type': 'ListItem', position: 3, name: post.title, item: meta.canonical },
+    ],
+  };
+  return { '@context': 'https://schema.org', '@graph': [...nodes, article, breadcrumb] };
 };

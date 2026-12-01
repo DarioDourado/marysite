@@ -80,4 +80,23 @@ describe('RequireAuth', () => {
       view.unmount();
     }
   });
+
+  it('requires access to the given page', () => {
+    const renderPage = () =>
+      render(
+        <MemoryRouter initialEntries={['/secret']}>
+          <Routes>
+            <Route path="/secret" element={<RequireAuth capability="text" page="blog">segredo</RequireAuth>} />
+            <Route path="/" element={<p>site</p>} />
+          </Routes>
+        </MemoryRouter>,
+      );
+    auth.value = { user: user({ pages: ['home'] }), isLoading: false };
+    renderPage();
+    expect(screen.getByText('site')).toBeInTheDocument();
+    document.body.innerHTML = '';
+    auth.value = { user: user({ pages: ['blog'] }), isLoading: false };
+    renderPage();
+    expect(screen.getByText('segredo')).toBeInTheDocument();
+  });
 });

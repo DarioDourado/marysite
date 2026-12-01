@@ -8,24 +8,34 @@ import {
   type PageResponse,
   type PageSlug,
 } from '../../src/types/cms/index.ts';
+import {
+  publicPostListSchema,
+  publicPostLookupSchema,
+  type PostCard,
+  type PublicPostLookup,
+} from '../../src/types/posts/index.ts';
 
 export interface SeoContent {
   config: CmsConfig;
   pages: Record<PageSlug, PageResponse>;
   texts: Record<string, unknown>;
   images: Record<string, ImageRef>;
+  /** Artigos publicados, do mais recente para o mais antigo. */
+  posts: PostCard[];
 }
 
 export type ContentLoader = () => Promise<SeoContent | null>;
+/** Artigo por slug; `null` quando a API não responde (não é o mesmo que «não existe»). */
+export type PostLoader = (slug: string) => Promise<PublicPostLookup | null>;
 
 const FRESH_MS = 60_000;
 const STALE_MS = 10 * 60_000;
 const TIMEOUT_MS = 3_000;
 
-export const buildContent = (config: CmsConfig, pages: Record<PageSlug, PageResponse>): SeoContent => {
+export const buildContent = (config: CmsConfig, pages: Record<PageSlug, PageResponse>, posts: PostCard[] = []): SeoContent => {
   const sections = PAGE_SLUGS.flatMap((slug) => pages[slug].sections);
   const { texts, images } = buildBundle(sections, { locale: config.defaultLang, fallbackLocale: config.defaultLang });
-  return { config, pages, texts, images };
+  return { config, pages, texts, images, posts };
 };
 
 const getJson = async (url: string): Promise<unknown> => {
@@ -46,14 +56,15 @@ export const createContentLoader = (apiBase: string | undefined, now: () => numb
   const refresh = async (): Promise<SeoContent | null> => {
     try {
       const base = `${apiBase}/api/v1/public`;
-      const [config, ...pages] = await Promise.all([
+      const [config, posts, ...pages] = await Promise.all([
         getJson(`${base}/config`),
+        getJson(`${base}/posts`),
         ...PAGE_SLUGS.map((slug) => getJson(`${base}/pages/${slug}`)),
       ]);
       const parsed = Object.fromEntries(
         PAGE_SLUGS.map((slug, i) => [slug, pageResponseSchema.parse(pages[i])]),
       ) as Record<PageSlug, PageResponse>;
-      const content = buildContent(cmsConfigSchema.parse(config), parsed);
+      const content = buildContent(cmsConfigSchema.parse(config), parsed, publicPostListSchema.parse(posts).items);
       cached = { at: now(), content };
       return content;
     } catch (error) {
@@ -69,6 +80,34 @@ export const createContentLoader = (apiBase: string | undefined, now: () => numb
     if (cached && now() - cached.at < FRESH_MS) return cached.content;
     inflight ??= refresh();
     return inflight;
+  };
+};
+
+/**
+ * Artigo por slug, com cache curta por slug. 404 da API → `{ post: null, redirectSlug: null }`;
+ * falha de rede → `null` (o servidor serve metadados por omissão em vez de um 404 falso).
+ */
+export const createPostLoader = (apiBase: string | undefined, now: () => number = Date.now): PostLoader => {
+  const cache = new Map<string, { at: number; value: PublicPostLookup }>();
+  return async (slug) => {
+    if (!apiBase) return null;
+    const hit = cache.get(slug);
+    if (hit && now() - hit.at < FRESH_MS) return hit.value;
+    try {
+      const response = await fetch(`${apiBase}/api/v1/public/posts/${encodeURIComponent(slug)}`, {
+        signal: AbortSignal.timeout(TIMEOUT_MS), headers: { accept: 'application/json' },
+      });
+      if (!response.ok && response.status !== 404) throw new Error(`${response.status} ${slug}`);
+      const value: PublicPostLookup = response.status === 404
+        ? { post: null, redirectSlug: null }
+        : publicPostLookupSchema.parse(await response.json());
+      if (cache.size > 500) cache.clear();
+      cache.set(slug, { at: now(), value });
+      return value;
+    } catch (error) {
+      console.warn('[seo] artigo indisponível:', error instanceof Error ? error.message : error);
+      return hit?.value ?? null;
+    }
   };
 };
 

@@ -49,7 +49,7 @@ O Lighthouse falha apenas o contraste de cor. **Não foi alterado** porque são 
 | Alta | Publicar **Política de Privacidade** e **Termos**, e tratar o consentimento nos formulários | Obrigação legal (dados de saúde) e sinal de confiança; hoje são links vazios |
 | Alta | **Imagem de partilha 1200×630** no CMS | Pré-visualizações em WhatsApp, Facebook, LinkedIn |
 | Média | Páginas próprias por área (`/areas/ansiedade`, `/areas/luto`…) com conteúdo único e links a partir da Início | Cada tema tem pesquisa própria («psicóloga ansiedade online»); hoje as 8 áreas partilham uma só URL. Exige novas páginas (decisão de design e conteúdo) |
-| Média | Blog com artigos reais, depois `SEO_INDEX_BLOG=true` | Tráfego informacional; hoje o blog fica fora do índice |
+| Média | Blog com artigos reais (publicados em `/admin/blog`; indexação automática) | Tráfego informacional; hoje o blog fica fora do índice |
 | Média | Indicar de forma verificável a inscrição profissional (OPP n.º 28131), por exemplo com ligação à consulta pública da Ordem dos Psicólogos | Confiança e E-E-A-T |
 | Média | Redes sociais com URL real | Passam para `sameAs` no schema |
 | Baixa | Testemunhos/avaliações **reais** com consentimento (nunca inventados) | Prova social; só então faria sentido `Review`/`AggregateRating` |

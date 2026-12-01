@@ -1,3 +1,4 @@
+import type { PublicPost } from '../../src/types/posts/index.ts';
 import { listAt, textAt, type SeoContent } from './content.ts';
 import type { Classified, PublicRoute } from './routes.ts';
 
@@ -10,6 +11,7 @@ export interface PageMeta {
   htmlLang: string;
   ogLocale: string;
   image: { url: string; alt: string } | null;
+  ogType: 'website' | 'article';
 }
 
 export const FALLBACK = {
@@ -45,10 +47,10 @@ export const buildMeta = (classified: Classified, pathname: string, siteUrl: str
   const base = { siteName, htmlLang: locale.html, ogLocale: locale.og };
 
   if (classified.kind === 'admin') {
-    return { ...ADMIN, canonical: null, robots: 'noindex, nofollow', image: null, ...base };
+    return { ...ADMIN, canonical: null, robots: 'noindex, nofollow', image: null, ogType: 'website', ...base };
   }
   if (classified.kind === 'unknown' || !classified.route) {
-    return { ...NOT_FOUND, canonical: null, robots: 'noindex, follow', image: null, ...base };
+    return { ...NOT_FOUND, canonical: null, robots: 'noindex, follow', image: null, ogType: 'website', ...base };
   }
 
   const { route } = classified;
@@ -58,10 +60,25 @@ export const buildMeta = (classified: Classified, pathname: string, siteUrl: str
   return {
     title: entry?.title || site?.title || FALLBACK.title,
     description: entry?.description || site?.description || FALLBACK.description,
-    canonical: absolute(siteUrl, pathname),
+    canonical: absolute(siteUrl, classified.canonicalPath ?? pathname),
     robots: route.indexable ? 'index, follow, max-image-preview:large' : 'noindex, follow',
     image: imageFor(content, siteUrl, route.slug),
+    ogType: 'website',
     ...base,
+  };
+};
+
+/** Metadados de um artigo publicado; a imagem é a capa ou, sem capa, a imagem de partilha do blog. */
+export const buildPostMeta = (post: PublicPost, pathname: string, siteUrl: string, content: SeoContent | null): PageMeta => {
+  const blog = buildMeta({ kind: 'public', route: { path: '/blog', slug: 'blog', indexable: true } }, pathname, siteUrl, content);
+  const cover = post.cover ? { url: absolute(siteUrl, post.cover.url), alt: post.cover.alt || post.title } : null;
+  return {
+    ...blog,
+    title: post.seoTitle || post.title,
+    description: post.seoDescription || post.excerpt || blog.description,
+    robots: 'index, follow, max-image-preview:large',
+    image: cover ?? blog.image,
+    ogType: 'article',
   };
 };
 

@@ -13,7 +13,7 @@ Decisão de arquitetura: o projeto declara SPA/CSR e exclui SSR/Next.js (`.agent
 | Área | Estado inicial | Alterações realizadas | Estado final | Prioridade futura |
 |---|---|---|---|---|
 | Indexação / robots | Sem `robots.txt` (devolvia HTML 200) | `/robots.txt` dinâmico: permite tudo, bloqueia `/admin/` e `/api/`, aponta para o sitemap | ✔ | Submeter o sitemap no Google Search Console |
-| Sitemap | Inexistente | `/sitemap.xml` automático (só URLs indexáveis, sem `lastmod` inventado) | ✔ `/` e `/areas`; `/blog` entra com `SEO_INDEX_BLOG=true` | Acrescentar páginas novas à tabela de rotas se forem criadas |
+| Sitemap | Inexistente | `/sitemap.xml` automático (só URLs indexáveis, sem `lastmod` inventado) | ✔ `/` e `/areas`; `/blog` e os artigos (com `lastmod`) entram quando há artigos publicados | Acrescentar páginas novas à tabela de rotas se forem criadas |
 | Canonical | Nenhum | Absoluto por página, a partir de `SITE_URL`; mantido durante a navegação SPA | ✔ | Definir `SITE_URL` em produção |
 | Duplicados / redirecionamentos | `/areas/` = `/areas`; sem www/https | 301 único (barra final + www + http→https quando `SITE_URL` e proxy estão configurados) | ✔ testado em código; **não testado com domínio real** | Confirmar em produção com `TRUST_PROXY` |
 | 404 | HTTP 200 + ecrã de erro em inglês | HTTP 404 real, `noindex`, página no tema do site | ✔ | — |
@@ -50,7 +50,7 @@ Decisão de arquitetura: o projeto declara SPA/CSR e exclui SSR/Next.js (`.agent
 | `src/components/admin/AdminShell.tsx`, `src/pages/Admin/Login/Login.tsx` | `noindex` na gestão |
 | `src/components/ui/SafeImage.tsx`, `HeroSection`, `AboutSection`, `AreasSection`, `BookingSection`, `QuoteSection`, `Areas.tsx` | `loading`, `decoding`, `fetchpriority` |
 | `src/components/layout/Navbar.tsx`, `Footer.tsx`, `AreasSection.tsx`, `BookingForm.tsx` | `aria-label`, `<nav>` aninhado, link do rodapé, texto de contexto, `htmlFor`/`id` |
-| `vitest.config.ts`, `package.json`, `package-lock.json`, `.env.example`, `README.md` | Testes do servidor, dependência `compression`, variáveis `SITE_URL`, `SEO_INDEX_BLOG`, `TRUST_PROXY` |
+| `vitest.config.ts`, `package.json`, `package-lock.json`, `.env.example`, `README.md` | Testes do servidor, dependência `compression`, variáveis `SITE_URL`, `TRUST_PROXY` (`SEO_INDEX_BLOG` deixou de existir em 2026-12-01) |
 | `docs/seo/*` (novo) | Estes 9 documentos |
 
 ### `marysite-api/`
@@ -107,7 +107,7 @@ Verificações adicionais feitas em Chromium: HTML semântico (1 H1 por página,
 | Google Business Profile (só se houver consultório físico ou área de serviço a declarar) | Cliente |
 | Imagem de partilha 1200×630, URLs de Instagram/LinkedIn, Política de Privacidade, Termos, texto de «Experiência Profissional» | Cliente (CMS) |
 | Aviso por e-mail quando chega um pedido novo (hoje só o contador na barra de edição) | Desenvolvimento |
-| Blog: publicar artigos e depois `SEO_INDEX_BLOG=true` | Cliente |
+| Blog: publicar artigos em `/admin/blog` (o índice é automático) | Cliente |
 | Backlinks (diretórios profissionais, Ordem dos Psicólogos, parcerias) e monitorização de posições | Marketing |
 | Brotli no proxy/CDN de produção | Infraestrutura |
 | Medições de laboratório feitas com a API local; valores reais de utilizadores só aparecem no CrUX depois de haver tráfego | — |

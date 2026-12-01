@@ -1,0 +1,65 @@
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500&family=Marcellus&display=swap">
+<style>
+  .site { font-family: "DM Sans", sans-serif; color:#1D1D1F; }
+  .serif { font-family: "Marcellus", serif; font-weight:400; }
+  .eyebrow { font-size:11px; text-transform:uppercase; letter-spacing:.15em; color:#3E7BB3; }
+  .muted-bg { background:#F3F4F6; padding:28px 20px; }
+  .white-bg { background:#FFFFFF; padding:28px 20px; }
+  .cover { background:linear-gradient(135deg,#D7E4EF,#89ADCF); display:flex; align-items:center; justify-content:center; color:#fff; font-size:12px; }
+  .body p { color:#555; line-height:1.7; font-size:13px; margin:0 0 10px; }
+  .body h3 { font-family:"Marcellus",serif; font-weight:400; font-size:17px; margin:16px 0 8px; color:#1D1D1F; }
+  .back { font-size:12px; color:#3E7BB3; margin-bottom:14px; display:inline-block; }
+  .cta { margin-top:18px; background:#D7E4EF; border-radius:20px; padding:16px; text-align:center; font-size:13px; }
+  .pill { display:inline-block; margin-top:8px; background:#3E7BB3; color:#fff; border-radius:999px; padding:6px 14px; font-size:12px; }
+</style>
+
+<h2>Como deve ser a página de um artigo?</h2>
+<p class="subtitle">As duas usam só as cores, letras e cantos que o site já tem. Clique na que prefere (ou diga o que mudaria).</p>
+
+<div class="cards">
+  <div class="card" data-choice="a" onclick="toggleSelect(this)">
+    <div class="card-image site muted-bg">
+      <span class="back">← Voltar ao blog</span>
+      <div style="text-align:center;max-width:420px;margin:0 auto 16px">
+        <div class="eyebrow">12 de novembro de 2026</div>
+        <div class="serif" style="font-size:28px;margin:8px 0 10px">Ansiedade no trabalho: sinais a não ignorar</div>
+        <p style="color:#555;font-size:14px;line-height:1.6;margin:0">O resumo do artigo aparece aqui, por baixo do título, como na introdução das outras páginas.</p>
+      </div>
+      <div class="cover" style="height:150px;border-radius:32px;margin-bottom:14px">imagem de capa (opcional)</div>
+      <div class="body" style="background:#fff;border:1px solid #E5E7EB;border-radius:24px;padding:20px 22px">
+        <p>Primeiro parágrafo do texto, escrito no editor…</p>
+        <h3>Um subtítulo</h3>
+        <p>Mais texto, listas, links e imagens dentro do texto.</p>
+      </div>
+      <div class="cta">Quer falar sobre isto?<br><span class="pill">Marcações Online</span></div>
+    </div>
+    <div class="card-body">
+      <h3>A · Igual às páginas de Privacidade/Termos</h3>
+      <p>Fundo cinzento claro, cabeçalho ao centro e texto dentro de um cartão branco. É o padrão que o site já usa para textos longos, por isso fica coerente com o resto.</p>
+    </div>
+  </div>
+
+  <div class="card" data-choice="b" onclick="toggleSelect(this)">
+    <div class="card-image site white-bg">
+      <span class="back">← Voltar ao blog</span>
+      <div class="cover" style="height:190px;border-radius:40px;margin-bottom:18px">imagem de capa larga (opcional)</div>
+      <div style="max-width:440px;margin:0 auto">
+        <div class="eyebrow">12 de novembro de 2026</div>
+        <div class="serif" style="font-size:28px;margin:8px 0 10px">Ansiedade no trabalho: sinais a não ignorar</div>
+        <p style="color:#555;font-size:15px;line-height:1.6;margin:0 0 16px">O resumo em destaque, um pouco maior que o texto.</p>
+        <div class="body">
+          <p>Primeiro parágrafo do texto, escrito no editor…</p>
+          <h3>Um subtítulo</h3>
+          <p>Mais texto, listas, links e imagens dentro do texto.</p>
+        </div>
+        <div class="cta">Quer falar sobre isto?<br><span class="pill">Marcações Online</span></div>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>B · Estilo revista</h3>
+      <p>Fundo branco como a lista do blog, a capa grande em cima e o texto numa coluna estreita, alinhado à esquerda e sem cartão à volta. É mais "artigo", mas é um padrão novo no site.</p>
+    </div>
+  </div>
+</div>
+
+<p class="subtitle" style="margin-top:16px">Nas duas, o bloco no fim («Quer falar sobre isto?» + botão de marcação) é uma proposta minha. Diga se o quer ou não.</p>

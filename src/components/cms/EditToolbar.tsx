@@ -1,15 +1,13 @@
+import { canManageBlog } from '@/src/lib/auth/permissions.ts';
 import { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth, useLogout } from '@/src/hooks/auth/index.ts';
 import { useNewSubmissionsCount } from '@/src/hooks/submissions/index.ts';
 import { cn } from '@/src/lib/utils.ts';
+import { pageSlugForPath } from '@/src/lib/sectionPaths.ts';
 import { useEditMode } from './EditModeContext.ts';
 import { SeoPanel } from './SeoPanel.tsx';
-
-const PATH_SLUGS: Record<string, string> = {
-  '/': 'home', '/areas': 'areas', '/blog': 'blog', '/privacidade': 'privacy', '/termos': 'terms',
-};
 
 const buttonClass = 'px-3 py-1.5 rounded-control bg-on-primary/15 hover:bg-on-primary/25 text-sm';
 
@@ -24,7 +22,7 @@ export const EditToolbar = () => {
   const isStaff = user?.role === 'admin' || user?.role === 'superuser';
   const newSubmissions = useNewSubmissionsCount(isStaff).data ?? 0;
   if (!user) return null;
-  const slug = PATH_SLUGS[pathname];
+  const slug = pageSlugForPath(pathname);
 
   return (
     <div
@@ -49,6 +47,7 @@ export const EditToolbar = () => {
         <button type="button" onClick={() => edit.setAttrOpen(true)} className={buttonClass}>{t('admin.toolbar.hiddenTexts')}</button>
       )}
       {user.capabilities.includes('images') && <Link to="/admin/media" className={buttonClass}>{t('admin.toolbar.media')}</Link>}
+      {canManageBlog(user) && <Link to="/admin/blog" className={buttonClass}>{t('admin.toolbar.blog')}</Link>}
       {isStaff && (
         <Link to="/admin/submissions" className={buttonClass}>
           {t('admin.toolbar.submissions')}

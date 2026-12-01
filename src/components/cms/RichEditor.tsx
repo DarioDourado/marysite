@@ -1,12 +1,16 @@
 import { useState } from 'react';
 import { EditorContent, useEditor, type Editor } from '@tiptap/react';
 import Document from '@tiptap/extension-document';
+import Image from '@tiptap/extension-image';
 import StarterKit from '@tiptap/starter-kit';
 import { useTranslation } from 'react-i18next';
 import { cn } from '@/src/lib/utils.ts';
+import { mediaUrl } from '@/src/lib/cms/mediaUrl.ts';
+import { MediaPicker } from './MediaPicker.tsx';
 import { RICH_STYLES } from './RichHtml.tsx';
 
-export type RichMode = 'inline' | 'block';
+/** `post`: como `block`, mais imagens da biblioteca (artigos do blog). */
+export type RichMode = 'inline' | 'block' | 'post';
 
 interface RichEditorProps {
   initialHtml: string;
@@ -16,9 +20,35 @@ interface RichEditorProps {
 
 const link = { openOnClick: false, autolink: false, HTMLAttributes: { target: '_blank' } };
 
+// A imagem guarda o id da biblioteca (`data-media-id`): a API troca-o pelo URL atual ao ler.
+// Só aceita imagens da biblioteca: uma imagem colada de outro sítio desapareceria ao guardar.
+export const MediaImage = Image.extend({
+  parseHTML() {
+    return [{ tag: 'img[data-media-id]' }];
+  },
+  addAttributes() {
+    return {
+      ...this.parent?.(),
+      mediaId: {
+        default: null,
+        parseHTML: (element: HTMLElement) => element.getAttribute('data-media-id'),
+        renderHTML: (attributes: { mediaId?: string | null }) =>
+          attributes.mediaId ? { 'data-media-id': attributes.mediaId } : {},
+      },
+    };
+  },
+});
+
+const blockKit = StarterKit.configure({
+  heading: { levels: [2, 3] }, blockquote: false, codeBlock: false, code: false,
+  horizontalRule: false, strike: false, link,
+});
+
 // Inline: um único parágrafo (o site já o envolve num <p>). Bloco: títulos, listas e parágrafos.
 const extensionsFor = (mode: RichMode) =>
-  mode === 'inline'
+  mode === 'post'
+    ? [blockKit, MediaImage.configure({ inline: false })]
+    : mode === 'inline'
     ? [
         StarterKit.configure({
           document: false, heading: false, bulletList: false, orderedList: false, listItem: false,
@@ -27,12 +57,7 @@ const extensionsFor = (mode: RichMode) =>
         }),
         Document.extend({ content: 'paragraph' }),
       ]
-    : [
-        StarterKit.configure({
-          heading: { levels: [2, 3] }, blockquote: false, codeBlock: false, code: false,
-          horizontalRule: false, strike: false, link,
-        }),
-      ];
+    : [blockKit];
 
 const toStored = (html: string, mode: RichMode) =>
   mode === 'inline' ? html.replace(/^<p>([\s\S]*)<\/p>$/, '$1') : html;
@@ -96,6 +121,7 @@ function LinkField({ editor, onClose }: { editor: Editor; onClose: () => void })
 export default function RichEditor({ initialHtml, mode, onChange }: RichEditorProps) {
   const { t } = useTranslation();
   const [linkOpen, setLinkOpen] = useState(false);
+  const [pickerOpen, setPickerOpen] = useState(false);
   const editor = useEditor({
     extensions: extensionsFor(mode),
     content: mode === 'inline' ? `<p>${initialHtml}</p>` : initialHtml,
@@ -110,7 +136,7 @@ export default function RichEditor({ initialHtml, mode, onChange }: RichEditorPr
         <ToolButton label={t('admin.editor.bold')} active={editor.isActive('bold')} onClick={() => editor.chain().focus().toggleBold().run()}>B</ToolButton>
         <ToolButton label={t('admin.editor.italic')} active={editor.isActive('italic')} onClick={() => editor.chain().focus().toggleItalic().run()}>I</ToolButton>
         <ToolButton label={t('admin.editor.underline')} active={editor.isActive('underline')} onClick={() => editor.chain().focus().toggleUnderline().run()}>U</ToolButton>
-        {mode === 'block' && (
+        {mode !== 'inline' && (
           <>
             <ToolButton label={t('admin.editor.h2')} active={editor.isActive('heading', { level: 2 })} onClick={() => editor.chain().focus().toggleHeading({ level: 2 }).run()}>H2</ToolButton>
             <ToolButton label={t('admin.editor.h3')} active={editor.isActive('heading', { level: 3 })} onClick={() => editor.chain().focus().toggleHeading({ level: 3 }).run()}>H3</ToolButton>
@@ -119,11 +145,23 @@ export default function RichEditor({ initialHtml, mode, onChange }: RichEditorPr
           </>
         )}
         <ToolButton label={t('admin.editor.link')} active={editor.isActive('link')} onClick={() => setLinkOpen((open) => !open)}>🔗</ToolButton>
+        {mode === 'post' && (
+          <ToolButton label={t('admin.blog.insertImage')} onClick={() => setPickerOpen(true)}>🖼</ToolButton>
+        )}
         {linkOpen && <LinkField editor={editor} onClose={() => setLinkOpen(false)} />}
       </div>
+      {pickerOpen && (
+        <MediaPicker
+          onClose={() => setPickerOpen(false)}
+          onSelect={(media) => {
+            editor.chain().focus().setImage({ src: mediaUrl(media.url), alt: media.altText, mediaId: media.id } as never).run();
+            setPickerOpen(false);
+          }}
+        />
+      )}
       <EditorContent
         editor={editor}
-        className={cn('p-3 text-text-light leading-relaxed [&_.ProseMirror]:min-h-32 [&_.ProseMirror]:outline-none', RICH_STYLES)}
+        className={cn('p-3 text-text-light leading-relaxed [&_.ProseMirror]:min-h-32 [&_.ProseMirror]:outline-none', mode === 'post' && '[&_.ProseMirror]:min-h-80 [&_img]:rounded-control [&_img]:my-4 [&_img]:max-w-full', RICH_STYLES)}
       />
     </div>
   );

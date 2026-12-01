@@ -10,7 +10,7 @@ Convenção: **Chave CMS** = `secção.item[.filho]`. Em listas, o índice é im
 |---|---|---|
 | `/` | `home` | Hero, Sobre Mim, Áreas (resumo + FAQ), Citação, Abordagem, Marcação, Contactos |
 | `/areas` | `areas` | Cabeçalho + 8 áreas detalhadas |
-| `/blog` | `blog` | Título, introdução, estados vazio/erro/loading (sem artigos) |
+| `/blog` | `blog` | Título, introdução, estados vazio/erro/loading; artigos geridos em `/admin/blog` (tabela `posts`, não são itens do CMS) |
 | (global) | `site` | Navbar, rodapé, WhatsApp, marca |
 | `/admin/*` | — | Backoffice; não é conteúdo |
 
@@ -86,7 +86,7 @@ Convenção: **Chave CMS** = `secção.item[.filho]`. Em listas, o índice é im
 
 | Secção | Elemento | Tipo | Chave CMS | Repetível |
 |---|---|---|---|---|
-| blog | Título, introdução, vazio, loading, erro | text | `blog.title`, `blog.intro`, `blog.empty`, `blog.loading`, `blog.error` | Não |
+| blog | Título, introdução, vazio, loading, erro; na página do artigo: voltar e convite à marcação | text | `blog.title`, `blog.intro`, `blog.empty`, `blog.loading`, `blog.error`, `blog.back`, `blog.ctaTitle`, `blog.ctaText`, `blog.ctaButton` | Não |
 
 ## Páginas `privacy` e `terms`
 

@@ -1,3 +1,4 @@
+import { areaPath, sectionPath } from '@/src/lib/sectionPaths.ts';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { FadeIn } from '@/src/components/ui/FadeIn.tsx';
@@ -39,13 +40,13 @@ export const Areas = () => {
             <div className="max-w-4xl mx-auto">
               <nav aria-label={t('areasPage.title')} className="grid grid-cols-2 md:grid-cols-4 gap-3">
                 {areas.map((area, index) => (
-                  <a
+                  <Link
                     key={area.slug}
-                    href={`#${area.slug}`}
+                    to={areaPath(area.slug)}
                     className="flex items-center justify-center min-h-20 px-4 py-3 rounded-tile bg-surface text-primary-dark text-sm font-medium text-center leading-snug border border-primary-medium/40 hover:bg-primary-dark hover:text-on-primary transition-colors duration-(--motion-duration)"
                   >
                     <Cms k={`areaPages.${index}.title`} />
-                  </a>
+                  </Link>
                 ))}
               </nav>
             </div>
@@ -92,7 +93,7 @@ export const Areas = () => {
 
       <section className="py-16 text-center bg-surface">
         <Link
-          to="/#booking-section"
+          to={sectionPath('booking-section')}
           className="inline-block px-10 py-4 btn-primary font-semibold"
         >
           <Cms k="hero.cta" />

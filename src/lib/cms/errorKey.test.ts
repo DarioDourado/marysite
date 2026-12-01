@@ -17,6 +17,11 @@ describe('cmsErrorKey', () => {
     expect(cmsErrorKey(failure(422))).toBe('admin.error.invalid');
   });
 
+  it('maps blog post failures', () => {
+    expect(cmsErrorKey(failure(409, 'SLUG_TAKEN'))).toBe('admin.error.slugTaken');
+    expect(cmsErrorKey(failure(422, 'POST_INCOMPLETE'))).toBe('admin.error.postIncomplete');
+  });
+
   it('never exposes server text for unknown failures', () => {
     expect(cmsErrorKey(failure(400, 'SOMETHING_ELSE'))).toBe('admin.error.generic');
     expect(cmsErrorKey(new Error('boom'))).toBe('admin.error.generic');

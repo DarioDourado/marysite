@@ -81,7 +81,7 @@ Comandos: `npm run lint` (TypeScript estrito) · `npm test` (Vitest) · `npm run
 
 ## SEO
 
-O servidor (`server/seo/`) devolve em cada página o título, a descrição, o canonical, o Open Graph, os dados estruturados (JSON-LD) e um resumo do conteúdo em `<noscript>`, tudo a partir do CMS, além de `/robots.txt`, `/sitemap.xml`, redirecionamentos 301 e uma página 404 com o estado HTTP correto. Rotas `/admin/*` e a 404 ficam `noindex`. O blog fica `noindex` até `SEO_INDEX_BLOG=true`. Detalhes, medições e pendentes: `docs/seo/final-seo-report.md`.
+O servidor (`server/seo/`) devolve em cada página o título, a descrição, o canonical, o Open Graph, os dados estruturados (JSON-LD) e um resumo do conteúdo em `<noscript>`, tudo a partir do CMS, além de `/robots.txt`, `/sitemap.xml`, redirecionamentos 301 e uma página 404 com o estado HTTP correto. Rotas `/admin/*` e a 404 ficam `noindex`. O blog e cada artigo (`/blog/<slug>`) entram no índice e no sitemap assim que houver pelo menos um artigo publicado; endereços antigos de artigos respondem 301. Detalhes, medições e pendentes: `docs/seo/final-seo-report.md`.
 
 ## Estado atual
 

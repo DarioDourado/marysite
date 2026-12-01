@@ -1,3 +1,4 @@
+import { areaPath } from '@/src/lib/sectionPaths.ts';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
@@ -50,7 +51,7 @@ export const AreasSection = () => {
               <h3 className="text-xl font-serif font-normal text-foreground mb-4"><Cms k={`areaPages.${index}.title`} /></h3>
               <p className="text-text-light text-base leading-relaxed mb-6"><Cms k={`areaPages.${index}.summary`} /></p>
               <Link
-                to={`/areas#${area.slug}`}
+                to={areaPath(area.slug)}
                 className="mt-auto inline-flex items-center gap-2 text-primary-dark font-medium text-sm hover:underline"
               >
                 <Cms k="areas.learnMore" />

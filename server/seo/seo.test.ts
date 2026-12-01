@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { ItemNode, PageResponse, PageSlug, SectionNode } from '../../src/types/cms/index.ts';
+import type { PostCard, PublicPostLookup } from '../../src/types/posts/index.ts';
 import { buildContent, createContentLoader } from './content.ts';
 import { createSeo } from './index.ts';
 import { canonicalPath, canonicalRedirect, classify, publicRoutes } from './routes.ts';
@@ -58,6 +59,24 @@ const req = { protocol: 'https', get: (name: string) => (name === 'host' ? 'exem
 const template = '<!doctype html><html lang="pt"><head><title>x</title></head><body><div id="root"></div></body></html>';
 const seo = createSeo({ siteUrl: 'https://exemplo.pt/', loader: async () => content });
 
+const post: PostCard = {
+  slug: 'ansiedade', title: 'Ansiedade no trabalho', excerpt: 'Resumo do artigo', publishedAt: '2026-11-12',
+  cover: { id: 'c', url: '/media/capa.webp', alt: 'Capa' }, updatedAt: '2026-11-20T09:00:00',
+};
+const lookups: Record<string, PublicPostLookup> = {
+  ansiedade: {
+    post: { ...post, body: '<h2>Sinais</h2><p>Texto <script>alert(1)</script></p>', seoTitle: 'Ansiedade: sinais | Mariline', seoDescription: 'Descrição SEO' },
+    redirectSlug: null,
+  },
+  velho: { post: null, redirectSlug: 'ansiedade' },
+};
+const blogContent = buildContent({ i18n: false, defaultLang: 'pt', locales: ['pt'] }, pages, [post]);
+const blogSeo = createSeo({
+  siteUrl: 'https://exemplo.pt',
+  loader: async () => blogContent,
+  postLoader: async (slug) => lookups[slug] ?? { post: null, redirectSlug: null },
+});
+
 describe('rotas', () => {
   it('classifica públicas, admin e desconhecidas', () => {
     const routes = publicRoutes({ indexBlog: false });
@@ -99,15 +118,20 @@ describe('robots.txt e sitemap.xml', () => {
     expect(robots).toContain('Sitemap: https://exemplo.pt/sitemap.xml');
   });
 
-  it('inclui as páginas legais no sitemap', () => {
-    const xml = seo.sitemap(req);
+  it('inclui as páginas legais no sitemap', async () => {
+    const xml = await seo.sitemap(req);
     expect(xml).toContain('<loc>https://exemplo.pt/privacidade</loc>');
     expect(xml).toContain('<loc>https://exemplo.pt/termos</loc>');
   });
 
-  it('exclui o blog enquanto não for indexável', () => {
-    expect(seo.sitemap(req)).not.toContain('/blog');
-    expect(createSeo({ siteUrl: 'https://exemplo.pt', indexBlog: true, loader: async () => content }).sitemap(req)).toContain('https://exemplo.pt/blog');
+  it('exclui o blog enquanto não houver artigos publicados', async () => {
+    expect(await seo.sitemap(req)).not.toContain('/blog');
+  });
+
+  it('com artigos inclui o blog e cada artigo com lastmod', async () => {
+    const xml = await blogSeo.sitemap(req);
+    expect(xml).toContain('<loc>https://exemplo.pt/blog</loc>');
+    expect(xml).toContain('<url><loc>https://exemplo.pt/blog/ansiedade</loc><lastmod>2026-11-20</lastmod></url>');
   });
 });
 
@@ -170,6 +194,66 @@ describe('render', () => {
     expect(html).toContain('content="noindex, follow"');
   });
 
+  it('blog com artigos é indexável e o noscript lista-os', async () => {
+    const { html } = await blogSeo.render(template, req, '/blog');
+    expect(html).toContain('content="index, follow, max-image-preview:large"');
+    expect(html).toContain('<a href="https://exemplo.pt/blog/ansiedade">Ansiedade no trabalho</a>');
+  });
+
+  it('artigo publicado: título SEO, og:type article, capa e BlogPosting', async () => {
+    const { html, status } = await blogSeo.render(template, req, '/blog/ansiedade');
+    expect(status).toBe(200);
+    expect(html).toContain('<title>Ansiedade: sinais | Mariline</title>');
+    expect(html).toContain('<meta property="og:type" content="article">');
+    expect(html).toContain('<meta property="og:image" content="https://exemplo.pt/media/capa.webp">');
+    expect(html).toContain('<link rel="canonical" href="https://exemplo.pt/blog/ansiedade">');
+    const json = JSON.parse(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/.exec(html)?.[1] ?? '{}');
+    const article = json['@graph'].find((n: { '@type': string }) => n['@type'] === 'BlogPosting');
+    expect(article).toMatchObject({ headline: 'Ansiedade no trabalho', datePublished: '2026-11-12', dateModified: '2026-11-20' });
+    const crumbs = json['@graph'].find((n: { '@type': string }) => n['@type'] === 'BreadcrumbList');
+    expect(crumbs.itemListElement).toHaveLength(3);
+  });
+
+  it('artigo: noscript com o texto e sem HTML perigoso', async () => {
+    const { html } = await blogSeo.render(template, req, '/blog/ansiedade');
+    expect(html).toMatch(/<noscript><main>[\s\S]*<h1>Ansiedade no trabalho<\/h1>/);
+    expect(html).toContain('Sinais');
+    expect(html).not.toContain('<script>alert(1)');
+  });
+
+  it('endereço antigo de artigo devolve redirecionamento', async () => {
+    const result = await blogSeo.render(template, req, '/blog/velho');
+    expect(result.redirect).toBe('/blog/ansiedade');
+  });
+
+  it('artigo inexistente ou rascunho devolve 404 noindex', async () => {
+    const { status, robots } = await blogSeo.render(template, req, '/blog/nao-existe');
+    expect(status).toBe(404);
+    expect(robots).toBe('noindex, follow');
+  });
+
+  it('endereço limpo de secção: página inicial com canonical para /', async () => {
+    const { html, status } = await seo.render(template, req, '/sobre-mim');
+    expect(status).toBe(200);
+    expect(html).toContain('<link rel="canonical" href="https://exemplo.pt/">');
+    expect(html).toContain('content="index, follow, max-image-preview:large"');
+    expect(await seo.sitemap(req)).not.toContain('sobre-mim');
+  });
+
+  it('endereço de área: canonical para /areas; área inexistente dá 404', async () => {
+    const trauma = await seo.render(template, req, '/areas/trauma');
+    expect(trauma.status).toBe(200);
+    expect(trauma.html).toContain('<link rel="canonical" href="https://exemplo.pt/areas">');
+    expect((await seo.render(template, req, '/areas/nao-existe')).status).toBe(404);
+  });
+
+  it('o url de cada serviço no JSON-LD não usa #', async () => {
+    const { html } = await seo.render(template, req, '/areas');
+    const json = JSON.parse(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/.exec(html)?.[1] ?? '{}');
+    const service = json['@graph'].find((n: { '@type': string }) => n['@type'] === 'Service');
+    expect(service.url).toBe('https://exemplo.pt/areas/trauma');
+  });
+
   it('caminho desconhecido devolve 404 noindex e sem dados estruturados', async () => {
     const { html, status, robots } = await seo.render(template, req, '/nao-existe');
     expect(status).toBe(404);
@@ -203,7 +287,9 @@ describe('render', () => {
 describe('createContentLoader', () => {
   const body = (payload: unknown) => ({ ok: true, json: async () => payload }) as Response;
   const respond = (url: string) =>
-    url.endsWith('/config') ? { i18n: false, defaultLang: 'pt', locales: ['pt'] } : pages[url.split('/').pop() as PageSlug];
+    url.endsWith('/config') ? { i18n: false, defaultLang: 'pt', locales: ['pt'] }
+      : url.endsWith('/posts') ? { items: [] }
+      : pages[url.split('/').pop() as PageSlug];
 
   it('mantém a última cópia boa quando a API falha', async () => {
     let clock = 0;

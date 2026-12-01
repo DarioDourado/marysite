@@ -1,3 +1,4 @@
+import { sectionPath } from '@/src/lib/sectionPaths.ts';
 import { useTranslation } from 'react-i18next';
 import { cn } from '@/src/lib/utils.ts';
 import { Menu, X, ArrowRight } from 'lucide-react';
@@ -30,11 +31,11 @@ export const Navbar = () => {
 
   const navItems = [
     { key: 'nav.home', href: '/' },
-    { key: 'nav.about', href: '/#about' },
+    { key: 'nav.about', href: sectionPath('about') },
     { key: 'nav.areas', href: '/areas' },
-    { key: 'nav.approach', href: '/#approach' },
+    { key: 'nav.approach', href: sectionPath('approach') },
     { key: 'nav.blog', href: '/blog' },
-    { key: 'nav.contacts', href: '/#contacts' },
+    { key: 'nav.contacts', href: sectionPath('contacts') },
   ];
 
   return (
@@ -77,7 +78,7 @@ export const Navbar = () => {
             </Link>
           ))}
           <Link
-            to="/#booking-section"
+            to={sectionPath('booking-section')}
             className="px-5 py-2 btn-primary text-[13px] font-serif font-normal"
           >
             <Cms k="nav.booking" />
@@ -129,7 +130,7 @@ export const Navbar = () => {
                   className="pt-8 border-t border-border"
                 >
                   <Link
-                    to="/#booking-section"
+                    to={sectionPath('booking-section')}
                     onClick={() => setIsOpen(false)}
                     className="w-full py-5 btn-primary text-center font-serif font-normal text-xl shadow-button flex items-center justify-center gap-3"
                   >

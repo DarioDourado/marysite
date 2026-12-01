@@ -1,0 +1,103 @@
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500&family=Marcellus&display=swap">
+<style>
+  .adm { font-family:"DM Sans",sans-serif; color:#1D1D1F; background:#F3F4F6; border-radius:12px; overflow:hidden; font-size:13px; }
+  .adm .top { background:#fff; border-bottom:1px solid #E5E7EB; padding:10px 16px; display:flex; gap:14px; align-items:center; }
+  .adm .top a { color:#1D1D1F; } .adm .top .site { color:#3E7BB3; } .adm .top .me { margin-left:auto; color:#555; font-size:12px; }
+  .adm main { padding:18px 16px; }
+  .adm h1 { font-family:"Marcellus",serif; font-weight:400; font-size:24px; margin:0 0 14px; }
+  .serif { font-family:"Marcellus",serif; font-weight:400; }
+  .btn { display:inline-block; background:#3E7BB3; color:#fff; border-radius:999px; padding:7px 16px; font-size:12px; }
+  .btn2 { display:inline-block; border:1px solid #E5E7EB; background:#fff; border-radius:12px; padding:5px 10px; font-size:12px; }
+  .inp { background:#fff; border:1px solid #E5E7EB; border-radius:12px; padding:8px 10px; color:#999; }
+  .row { background:#fff; border:1px solid #E5E7EB; border-radius:20px; padding:10px 14px; display:flex; gap:12px; align-items:center; margin-bottom:8px; }
+  .thumb { width:54px; height:40px; border-radius:10px; background:linear-gradient(135deg,#D7E4EF,#89ADCF); flex:none; }
+  .tag { font-size:11px; padding:2px 8px; border-radius:12px; font-weight:500; }
+  .pub { background:#3E7BB3; color:#fff; } .draft { background:#E5E7EB; color:#555; }
+  .lbl { font-size:11px; color:#555; margin:10px 0 4px; }
+  .editor { background:#fff; border:1px solid #E5E7EB; border-radius:12px; }
+  .editor .bar { border-bottom:1px solid #E5E7EB; padding:6px 10px; color:#555; letter-spacing:.1em; font-size:12px; }
+  .editor .txt { padding:10px; color:#555; line-height:1.6; }
+  .box { background:#fff; border:1px solid #E5E7EB; border-radius:20px; padding:12px; margin-bottom:10px; }
+  .cover { height:70px; border-radius:12px; background:linear-gradient(135deg,#D7E4EF,#89ADCF); display:flex; align-items:center; justify-content:center; color:#fff; font-size:11px; }
+  details { margin-top:4px; } summary { cursor:pointer; color:#3E7BB3; font-size:12px; }
+</style>
+
+<h2>Página de gestão do blog: <code>/admin/blog</code></h2>
+<p class="subtitle">Usa a mesma moldura que Media/Submissões/Definições. Primeiro a lista e depois o formulário. Para o formulário há duas disposições à escolha.</p>
+
+<h3>1 · Lista de artigos</h3>
+<div class="adm">
+  <div class="top"><a class="site">← Voltar ao site</a><a>Media</a><a><b>Blog</b></a><a>Submissões</a><a>Definições</a><span class="me">Mariline Bôto</span></div>
+  <main>
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px">
+      <h1 style="margin:0">Blog</h1>
+      <span style="margin-left:auto" class="btn">+ Novo artigo</span>
+    </div>
+    <div style="display:flex;gap:8px;margin-bottom:12px">
+      <div class="inp" style="flex:1">Pesquisar por título…</div>
+      <div class="inp">Estado: Todos ▾</div>
+    </div>
+    <div class="row"><div class="thumb"></div>
+      <div style="flex:1"><div class="serif" style="font-size:16px">Ansiedade no trabalho: sinais a não ignorar</div><div style="color:#555;font-size:11px">/blog/ansiedade-no-trabalho · 12 nov 2026</div></div>
+      <span class="tag pub">Publicado</span><span class="btn2">Editar</span><span class="btn2">Ver no site ↗</span><span class="btn2">Despublicar</span><span class="btn2" style="color:#DC2626">Apagar</span></div>
+    <div class="row"><div class="thumb" style="background:#E5E7EB"></div>
+      <div style="flex:1"><div class="serif" style="font-size:16px">Luto: o que ninguém nos diz</div><div style="color:#555;font-size:11px">/blog/luto-o-que-ninguem-nos-diz · sem data</div></div>
+      <span class="tag draft">Rascunho</span><span class="btn2">Editar</span><span class="btn2">Pré-visualizar ↗</span><span class="btn2">Publicar</span><span class="btn2" style="color:#DC2626">Apagar</span></div>
+    <div class="row"><div class="thumb"></div>
+      <div style="flex:1"><div class="serif" style="font-size:16px">Terapia online funciona?</div><div style="color:#555;font-size:11px">/blog/terapia-online-funciona · 3 nov 2026</div></div>
+      <span class="tag pub">Publicado</span><span class="btn2">Editar</span><span class="btn2">Ver no site ↗</span><span class="btn2">Despublicar</span><span class="btn2" style="color:#DC2626">Apagar</span></div>
+  </main>
+</div>
+
+<h3 style="margin-top:28px">2 · Formulário «Novo artigo» / «Editar artigo»: qual disposição?</h3>
+<div class="cards">
+  <div class="card" data-choice="a" onclick="toggleSelect(this)">
+    <div class="card-image">
+      <div class="adm"><main>
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px"><span style="color:#3E7BB3">← Artigos</span><span style="margin-left:auto" class="btn2">Guardar rascunho</span><span class="btn">Publicar</span></div>
+        <div style="display:flex;gap:12px">
+          <div style="flex:2">
+            <div class="inp" style="font-family:Marcellus,serif;font-size:18px;color:#1D1D1F">Ansiedade no trabalho: sinais…</div>
+            <div class="lbl">Resumo (aparece no cartão)</div><div class="inp" style="height:36px">Duas ou três frases…</div>
+            <div class="lbl">Texto</div>
+            <div class="editor"><div class="bar">B  I  H2  H3  •  1.  🔗  🖼</div><div class="txt">Escreva aqui o artigo…<br><br><br><br></div></div>
+          </div>
+          <div style="flex:1">
+            <div class="box"><b>Estado</b><div style="margin-top:4px"><span class="tag draft">Rascunho</span></div>
+              <div class="lbl">Data de publicação</div><div class="inp">12/11/2026</div>
+              <div class="lbl">Endereço</div><div class="inp" style="font-size:11px">/blog/ansiedade-no-trabalho</div></div>
+            <div class="box"><b>Imagem de capa</b><div class="cover" style="margin-top:6px">escolher / carregar</div></div>
+            <div class="box"><b>Google e redes sociais</b><div class="lbl">Título</div><div class="inp" style="font-size:11px">(usa o título)</div><div class="lbl">Descrição</div><div class="inp" style="font-size:11px">(usa o resumo)</div></div>
+          </div>
+        </div>
+      </main></div>
+    </div>
+    <div class="card-body">
+      <h3>A · Duas colunas</h3>
+      <p>O texto fica à esquerda e o estado, a data, o endereço, a capa e o SEO numa coluna à direita. Os botões ficam sempre visíveis em cima. É o formato do WordPress e afins. No telemóvel, a coluna da direita passa para baixo.</p>
+    </div>
+  </div>
+
+  <div class="card" data-choice="b" onclick="toggleSelect(this)">
+    <div class="card-image">
+      <div class="adm"><main>
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px"><span style="color:#3E7BB3">← Artigos</span><span style="margin-left:auto" class="btn2">Guardar rascunho</span><span class="btn">Publicar</span></div>
+        <div style="max-width:440px;margin:0 auto">
+          <div class="lbl" style="margin-top:0">Imagem de capa</div><div class="cover">escolher / carregar</div>
+          <div class="lbl">Título</div><div class="inp" style="font-family:Marcellus,serif;font-size:18px;color:#1D1D1F">Ansiedade no trabalho: sinais…</div>
+          <div style="display:flex;gap:8px"><div style="flex:1"><div class="lbl">Data</div><div class="inp">12/11/2026</div></div><div style="flex:2"><div class="lbl">Endereço</div><div class="inp" style="font-size:11px">/blog/ansiedade-no-trabalho</div></div></div>
+          <div class="lbl">Resumo (aparece no cartão)</div><div class="inp" style="height:36px">Duas ou três frases…</div>
+          <div class="lbl">Texto</div>
+          <div class="editor"><div class="bar">B  I  H2  H3  •  1.  🔗  🖼</div><div class="txt">Escreva aqui o artigo…<br><br><br></div></div>
+          <details><summary>▸ Google e redes sociais (opcional)</summary></details>
+        </div>
+      </main></div>
+    </div>
+    <div class="card-body">
+      <h3>B · Uma coluna</h3>
+      <p>Tudo numa coluna, pela ordem em que o artigo aparece no site: capa, título, data, resumo e texto. O SEO fica escondido num bloco que se abre quando é preciso. É mais simples e fica igual no telemóvel.</p>
+    </div>
+  </div>
+</div>
+
+<p class="subtitle" style="margin-top:16px">Proposta minha nos dois: se sair da página com alterações por guardar, aparece um aviso.</p>

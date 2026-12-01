@@ -1,10 +1,11 @@
+import { AREA_PATH, canonicalPathFor } from '../../src/lib/sectionPaths.ts';
 /** Rotas públicas conhecidas e classificação de pedidos para SEO. */
 
 export interface PublicRoute {
   path: string;
   /** Página do CMS de onde vêm o título e a descrição. */
   slug: 'home' | 'areas' | 'blog' | 'privacy' | 'terms';
-  /** Se entra no sitemap e no índice. O blog fica fora enquanto não tiver artigos. */
+  /** Se entra no sitemap e no índice. O blog fica fora enquanto não tiver artigos publicados. */
   indexable: boolean;
 }
 
@@ -20,15 +21,31 @@ export const publicRoutes = ({ indexBlog }: RouteOptions): PublicRoute[] => [
   { path: '/termos', slug: 'terms', indexable: true },
 ];
 
-export type RouteKind = 'public' | 'admin' | 'unknown';
+export type RouteKind = 'public' | 'admin' | 'post' | 'unknown';
 
 export interface Classified {
   kind: RouteKind;
   route?: PublicRoute;
+  /** Slug do artigo quando `kind === 'post'`. */
+  postSlug?: string;
+  /** Endereço de secção (`/sobre-mim`, `/areas/trauma`): a página real para o canonical. */
+  canonicalPath?: string;
+  /** Área pedida em `/areas/<slug>` (o servidor confirma que existe). */
+  areaSlug?: string;
 }
+
+const POST_PATH = /^\/blog\/([a-z0-9]+(?:-[a-z0-9]+)*)$/;
 
 export const classify = (pathname: string, routes: PublicRoute[]): Classified => {
   if (pathname === '/admin' || pathname.startsWith('/admin/')) return { kind: 'admin' };
+  const post = POST_PATH.exec(pathname);
+  if (post?.[1]) return { kind: 'post', postSlug: post[1] };
+  const area = AREA_PATH.exec(pathname);
+  const canonical = canonicalPathFor(pathname);
+  if (canonical !== pathname) {
+    const real = routes.find((r) => r.path === canonical);
+    if (real) return { kind: 'public', route: real, canonicalPath: canonical, ...(area?.[1] ? { areaSlug: area[1] } : {}) };
+  }
   const route = routes.find((r) => r.path === pathname);
   return route ? { kind: 'public', route } : { kind: 'unknown' };
 };

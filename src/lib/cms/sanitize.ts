@@ -10,3 +10,10 @@ export const sanitizeInline = (html: string): DocumentFragment =>
 
 export const sanitizeRich = (html: string): string =>
   DOMPurify.sanitize(html, { ALLOWED_TAGS: RICH_TAGS, ALLOWED_ATTR: ATTRS });
+
+const POST_TAGS = [...RICH_TAGS, 'img'];
+const POST_ATTRS = [...ATTRS, 'src', 'srcset', 'width', 'height', 'alt', 'loading'];
+
+/** Corpo de um artigo do blog: texto rico + imagens da biblioteca (sem atributos `data-*` nem eventos). */
+export const sanitizePost = (html: string): string =>
+  DOMPurify.sanitize(html, { ALLOWED_TAGS: POST_TAGS, ALLOWED_ATTR: POST_ATTRS, ALLOW_DATA_ATTR: false });

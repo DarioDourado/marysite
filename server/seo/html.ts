@@ -1,6 +1,7 @@
 import { escapeHtml, htmlToText, safeJson } from './escape.ts';
 import { listAt, textAt, type SeoContent } from './content.ts';
 import { absolute, areaList, type PageMeta } from './meta.ts';
+import type { PublicPost } from '../../src/types/posts/index.ts';
 import type { Classified, PublicRoute } from './routes.ts';
 
 const tag = (name: string, attrs: Record<string, string>): string =>
@@ -17,7 +18,7 @@ export const headTags = (meta: PageMeta, jsonLd: unknown | null, indexablePaths:
   if (meta.canonical) {
     lines.push(
       tag('link', { rel: 'canonical', href: meta.canonical }),
-      tag('meta', { property: 'og:type', content: 'website' }),
+      tag('meta', { property: 'og:type', content: meta.ogType }),
       tag('meta', { property: 'og:site_name', content: meta.siteName }),
       tag('meta', { property: 'og:locale', content: meta.ogLocale }),
       tag('meta', { property: 'og:title', content: meta.title }),
@@ -84,9 +85,12 @@ const areasBody = (content: SeoContent): string => {
   return [h(1, t('areasPage.title')), p(t('areasPage.intro')), p(t('areasPage.navIntro')), ...sections].join('\n');
 };
 
-const blogBody = (content: SeoContent): string => {
+const blogBody = (content: SeoContent, siteUrl: string): string => {
   const t = (path: string) => textAt(content.texts, path);
-  return [h(1, t('blog.title')), p(t('blog.intro'))].join('\n');
+  const items = content.posts.map(
+    (post) => `<li><a href="${escapeHtml(absolute(siteUrl, `/blog/${post.slug}`))}">${escapeHtml(post.title)}</a>${post.excerpt ? ` — ${escapeHtml(post.excerpt)}` : ''}</li>`,
+  );
+  return [h(1, t('blog.title')), p(t('blog.intro')), items.length ? `<ul>${items.join('')}</ul>` : ''].join('\n');
 };
 
 const legalBody = (content: SeoContent, slug: 'privacy' | 'terms'): string => {
@@ -95,11 +99,11 @@ const legalBody = (content: SeoContent, slug: 'privacy' | 'terms'): string => {
   return [h(1, t(`${slug}.title`)), p(t(`${slug}.updated`)), p(t(`${slug}.intro`)), p(htmlToText(t(`${slug}.body`)))].join('\n');
 };
 
-const bodyFor = (slug: PublicRoute['slug'], content: SeoContent): string => {
+const bodyFor = (slug: PublicRoute['slug'], content: SeoContent, siteUrl: string): string => {
   if (slug === 'home') return homeBody(content);
   if (slug === 'areas') return areasBody(content);
   if (slug === 'privacy' || slug === 'terms') return legalBody(content, slug);
-  return blogBody(content);
+  return blogBody(content, siteUrl);
 };
 
 /**
@@ -109,8 +113,15 @@ const bodyFor = (slug: PublicRoute['slug'], content: SeoContent): string => {
  */
 export const noscriptBlock = (classified: Classified, content: SeoContent | null, siteUrl: string): string => {
   if (!content || classified.kind !== 'public' || !classified.route) return '';
-  const body = bodyFor(classified.route.slug, content);
+  const body = bodyFor(classified.route.slug, content, siteUrl);
   return `<noscript><main>\n${navigation(content, siteUrl)}\n${body}\n</main></noscript>`;
+};
+
+/** Artigo para quem não executa JavaScript: título, data, resumo e o texto (sem HTML). */
+export const postNoscriptBlock = (post: PublicPost, content: SeoContent | null, siteUrl: string): string => {
+  const body = [h(1, post.title), p(post.publishedAt ?? ''), p(post.excerpt), p(htmlToText(post.body))].join('\n');
+  const nav = content ? `${navigation(content, siteUrl)}\n` : '';
+  return `<noscript><main>\n${nav}<article>\n${body}\n</article>\n</main></noscript>`;
 };
 
 export const injectIntoTemplate = (template: string, meta: PageMeta, head: string, noscript: string): string =>

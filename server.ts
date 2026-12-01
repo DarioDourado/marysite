@@ -20,7 +20,6 @@ async function startServer() {
   const seo = createSeo({
     siteUrl: process.env.SITE_URL,
     apiBase: process.env.API_PROXY_TARGET ?? (isProduction ? undefined : 'http://localhost:8000'),
-    indexBlog: process.env.SEO_INDEX_BLOG === 'true',
   });
   if (isProduction && !seo.configuredUrl) {
     console.warn('[seo] SITE_URL não definido: canonical, sitemap e Open Graph usam o host do pedido.');
@@ -79,8 +78,10 @@ async function startServer() {
   app.get('/robots.txt', (req, res) => {
     res.type('text/plain').set('Cache-Control', 'public, max-age=3600').send(seo.robots(req));
   });
-  app.get('/sitemap.xml', (req, res) => {
-    res.type('application/xml').set('Cache-Control', 'public, max-age=3600').send(seo.sitemap(req));
+  app.get('/sitemap.xml', (req, res, next) => {
+    seo.sitemap(req)
+      .then((xml) => res.type('application/xml').set('Cache-Control', 'public, max-age=3600').send(xml))
+      .catch(next);
   });
 
   // Um único redirecionamento 301 para a forma canónica (barra final, www/sem www, http/https)
@@ -91,7 +92,8 @@ async function startServer() {
   });
 
   const sendPage = async (template: string, req: Request, res: Response) => {
-    const { html, status, robots } = await seo.render(template, req, req.path);
+    const { html, status, robots, redirect } = await seo.render(template, req, req.path);
+    if (redirect) return res.redirect(301, redirect);
     if (robots.startsWith('noindex')) res.set('X-Robots-Tag', robots);
     res.status(status).set('Cache-Control', 'no-cache').type('html').send(html);
   };

@@ -12,6 +12,8 @@ export const cmsErrorKey = (error: unknown): string => {
   if (status === 409 && code === 'MEDIA_IN_USE') return 'admin.error.mediaInUse';
   if (status === 409 && code === 'LAST_SUPERUSER') return 'admin.error.lastSuperuser';
   if (status === 409 && code === 'EMAIL_TAKEN') return 'admin.error.emailTaken';
+  if (status === 409 && code === 'SLUG_TAKEN') return 'admin.error.slugTaken';
+  if (status === 422 && code === 'POST_INCOMPLETE') return 'admin.error.postIncomplete';
   if (status === 413) return 'admin.error.tooLarge';
   if (status === 415) return 'admin.error.unsupportedType';
   if (status === 422) return 'admin.error.invalid';
