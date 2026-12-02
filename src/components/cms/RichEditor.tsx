@@ -8,6 +8,8 @@ import { cn } from '@/src/lib/utils.ts';
 import { mediaUrl } from '@/src/lib/cms/mediaUrl.ts';
 import { MediaPicker } from './MediaPicker.tsx';
 import { RICH_STYLES } from './RichHtml.tsx';
+import { TitleText } from './TitleText.ts';
+import { isTitleActive, toggleSelectionHeading } from './toggleSelectionHeading.ts';
 
 /** `post`: como `block`, mais imagens da biblioteca (artigos do blog). */
 export type RichMode = 'inline' | 'block' | 'post';
@@ -47,7 +49,7 @@ const blockKit = StarterKit.configure({
 // Inline: um único parágrafo (o site já o envolve num <p>). Bloco: títulos, listas e parágrafos.
 const extensionsFor = (mode: RichMode) =>
   mode === 'post'
-    ? [blockKit, MediaImage.configure({ inline: false })]
+    ? [blockKit, TitleText, MediaImage.configure({ inline: false })]
     : mode === 'inline'
     ? [
         StarterKit.configure({
@@ -57,7 +59,7 @@ const extensionsFor = (mode: RichMode) =>
         }),
         Document.extend({ content: 'paragraph' }),
       ]
-    : [blockKit];
+    : [blockKit, TitleText];
 
 const toStored = (html: string, mode: RichMode) =>
   mode === 'inline' ? html.replace(/^<p>([\s\S]*)<\/p>$/, '$1') : html;
@@ -138,8 +140,8 @@ export default function RichEditor({ initialHtml, mode, onChange }: RichEditorPr
         <ToolButton label={t('admin.editor.underline')} active={editor.isActive('underline')} onClick={() => editor.chain().focus().toggleUnderline().run()}>U</ToolButton>
         {mode !== 'inline' && (
           <>
-            <ToolButton label={t('admin.editor.h2')} active={editor.isActive('heading', { level: 2 })} onClick={() => editor.chain().focus().toggleHeading({ level: 2 }).run()}>H2</ToolButton>
-            <ToolButton label={t('admin.editor.h3')} active={editor.isActive('heading', { level: 3 })} onClick={() => editor.chain().focus().toggleHeading({ level: 3 }).run()}>H3</ToolButton>
+            <ToolButton label={t('admin.editor.h2')} active={isTitleActive(editor, 2)} onClick={() => toggleSelectionHeading(editor, 2)}>H2</ToolButton>
+            <ToolButton label={t('admin.editor.h3')} active={isTitleActive(editor, 3)} onClick={() => toggleSelectionHeading(editor, 3)}>H3</ToolButton>
             <ToolButton label={t('admin.editor.bulletList')} active={editor.isActive('bulletList')} onClick={() => editor.chain().focus().toggleBulletList().run()}>•</ToolButton>
             <ToolButton label={t('admin.editor.orderedList')} active={editor.isActive('orderedList')} onClick={() => editor.chain().focus().toggleOrderedList().run()}>1.</ToolButton>
           </>

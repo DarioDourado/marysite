@@ -86,7 +86,7 @@ Convenção: **Chave CMS** = `secção.item[.filho]`. Em listas, o índice é im
 
 | Secção | Elemento | Tipo | Chave CMS | Repetível |
 |---|---|---|---|---|
-| blog | Título, introdução, vazio, loading, erro; na página do artigo: voltar e convite à marcação | text | `blog.title`, `blog.intro`, `blog.empty`, `blog.loading`, `blog.error`, `blog.back`, `blog.ctaTitle`, `blog.ctaText`, `blog.ctaButton` | Não |
+| blog | Título, introdução, vazio, loading, erro, «Ler artigo» dos cartões; na página do artigo: voltar e convite à marcação | text | `blog.title`, `blog.intro`, `blog.empty`, `blog.loading`, `blog.error`, `blog.readMore`, `blog.back`, `blog.ctaTitle`, `blog.ctaText`, `blog.ctaButton` | Não |
 
 ## Páginas `privacy` e `terms`
 

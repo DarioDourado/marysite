@@ -12,6 +12,9 @@ export const RICH_STYLES = [
   '[&_p:not(:last-child)]:mb-2',
   '[&_ul]:list-disc [&_ul]:pl-5 [&_ul]:space-y-2 [&_ol]:list-decimal [&_ol]:pl-5 [&_ol]:space-y-2',
   '[&_strong]:font-semibold [&_strong]:text-foreground [&_a]:underline',
+  // Palavras com aspeto de título na mesma linha: iguais ao h2 e ao h3
+  '[&_.texto-h2]:font-serif [&_.texto-h2]:text-xl [&_.texto-h2]:text-foreground',
+  '[&_.texto-h3]:font-semibold [&_.texto-h3]:text-foreground',
 ].join(' ');
 
 interface RichHtmlProps {
