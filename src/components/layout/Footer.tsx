@@ -103,6 +103,7 @@ export const Footer = () => {
 
       <div className="max-w-7xl mx-auto px-6 mt-16 pt-8 border-t border-secondary/20 flex flex-col md:flex-row items-center justify-between gap-4 text-sm text-foreground/50">
         <p><Cms k="footer.copyright" /></p>
+        <p className="self-start md:self-auto">Powered by Dario Dourado</p>
         <div className="flex items-center gap-6">
           {legalLink('footer.privacy')}
           {legalLink('footer.terms')}
