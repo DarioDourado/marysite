@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Mail } from 'lucide-react';
 import { WhatsAppIcon } from '@/src/components/ui/WhatsAppIcon.tsx';
 import { FadeIn } from '@/src/components/ui/FadeIn.tsx';
+import { FeedbackModal, type Feedback } from '@/src/components/ui/FeedbackModal.tsx';
 import { Cms } from '@/src/components/cms/Cms.tsx';
 import { getWhatsAppUrl } from '@/src/lib/whatsapp.ts';
 import { useAttrText } from '@/src/components/cms/useAttrText.ts';
@@ -15,6 +16,7 @@ export const ContactSection = () => {
   const submit = useSubmitForm();
   const emptyForm = { name: '', email: '', message: '', website: '' };
   const [form, setForm] = useState(emptyForm);
+  const [feedback, setFeedback] = useState<Feedback | null>(null);
 
   const handleSubmit = (event: FormEvent) => {
     event.preventDefault();
@@ -24,9 +26,9 @@ export const ContactSection = () => {
       {
         onSuccess: () => {
           setForm(emptyForm);
-          alert(t('system.contactSent'));
+          setFeedback({ kind: 'success', message: t('system.contactSent') });
         },
-        onError: () => alert(t('system.submitError')),
+        onError: () => setFeedback({ kind: 'error', message: t('system.submitError') }),
       },
     );
   };
@@ -90,6 +92,7 @@ export const ContactSection = () => {
           </FadeIn>
         </div>
       </div>
+      {feedback && <FeedbackModal feedback={feedback} onClose={() => setFeedback(null)} />}
     </section>
   );
 };

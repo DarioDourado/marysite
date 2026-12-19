@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react';
+import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { BookingForm } from './BookingForm.tsx';
@@ -40,7 +40,11 @@ describe('BookingForm', () => {
     const user = await fill();
     await user.click(screen.getByRole('button', { name: 'Pedir Marcação' }));
 
-    await waitFor(() => expect(alert).toHaveBeenCalledWith('Pedido enviado!'));
+    const dialog = await screen.findByRole('dialog');
+    expect(within(dialog).getByText('Pedido enviado!')).toBeInTheDocument();
+    expect(alert).not.toHaveBeenCalled();
+    await user.click(within(dialog).getByRole('button', { name: 'Fechar' }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     expect(submit).toHaveBeenCalledWith({
       kind: 'booking', name: 'Ana Silva', email: 'ana@example.com', phone: '912345678', message: 'Ansiedade',
       schedule: ['morning', 'afternoon'], scheduleDetails: '', website: '',
@@ -55,7 +59,9 @@ describe('BookingForm', () => {
     const user = await fill();
     await user.click(screen.getByRole('button', { name: 'Pedir Marcação' }));
 
-    await waitFor(() => expect(alert).toHaveBeenCalledWith(expect.stringContaining('Não foi possível enviar')));
+    const dialog = await screen.findByRole('dialog');
+    expect(within(dialog).getByText(/Não foi possível enviar o pedido/)).toBeInTheDocument();
+    expect(alert).not.toHaveBeenCalled();
     expect((document.getElementById('booking-name') as HTMLInputElement).value).toBe('Ana Silva');
   });
 });

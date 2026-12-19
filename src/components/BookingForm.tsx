@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { useState } from 'react';
+import { FeedbackModal, type Feedback } from '@/src/components/ui/FeedbackModal.tsx';
 import { Cms } from '@/src/components/cms/Cms.tsx';
 import { useAttrText } from '@/src/components/cms/useAttrText.ts';
 import { useSubmitForm } from '@/src/hooks/submissions/index.ts';
@@ -23,6 +24,7 @@ export const BookingForm = () => {
     }
   };
   const [formData, setFormData] = useState(emptyForm);
+  const [feedback, setFeedback] = useState<Feedback | null>(null);
 
   const handleCheckboxChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, checked } = e.target;
@@ -52,9 +54,9 @@ export const BookingForm = () => {
       {
         onSuccess: () => {
           setFormData(emptyForm);
-          alert(t('bookingForm.success'));
+          setFeedback({ kind: 'success', message: t('bookingForm.success') });
         },
-        onError: () => alert(t('system.submitError')),
+        onError: () => setFeedback({ kind: 'error', message: t('system.submitError') }),
       },
     );
   };
@@ -172,6 +174,7 @@ export const BookingForm = () => {
           <Cms k="bookingForm.submit" />
         </button>
       </form>
+      {feedback && <FeedbackModal feedback={feedback} onClose={() => setFeedback(null)} />}
     </div>
   );
 };
